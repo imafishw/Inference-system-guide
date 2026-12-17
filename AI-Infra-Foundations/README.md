@@ -1,55 +1,35 @@
-# 基础能力自修 ｜ PyTorch、现代 C++ 与 CUDA
+# AI Infra 基础课 ｜ 云端 RTX 3090 × 2
 
-**[打开 30 天全量日程](Plan-30.md)**
+[30 天学习表](Plan-30.md) · [双卡启动与排错](Communication.md) · [CUDA 结课题](GEMM.md)
 
-**今天先做 [向量第 1 节](PyTorch/01-Vectors.md)**。先用 20 分钟学会从一排数读出元素、形状和类型。不要急着跑训练脚本，也不用先有 GPU。
+五个模块分别验收。语言和框架练习都在云端完成，硬件实验先观察单卡再看互联，集合通信使用两张卡，GEMM 只用一张。所有命令从云端仓库的 AI-Infra-Foundations 目录执行。按 Linux、PyTorch 2.x CUDA 版、NCCL 和带 nvcc 的开发环境编写。
 
-## 怎样开始
+| 顺序 | 学完能独立回答什么 | 参考章节 |
+|---|---|---|
+| [编程语言基础](Language.md) | Python 调用 C++ 时谁拥有内存，错误发生在编译、链接还是加载？ | [第 1 章](https://caomaolufei.github.io/AIInfraGuide/prerequisites/%E6%A8%A1%E5%9D%97%E4%B8%80-%E5%89%8D%E7%BD%AE%E7%9F%A5%E8%AF%86/%E7%AC%AC1%E7%AB%A0-%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80/) |
+| [PyTorch 框架](Framework.md) | 一次 forward 到参数更新，哪些数据共享存储，梯度从哪里来？ | [第 4 章](https://caomaolufei.github.io/AIInfraGuide/prerequisites/%E6%A8%A1%E5%9D%97%E4%B8%80-%E5%89%8D%E7%BD%AE%E7%9F%A5%E8%AF%86/%E7%AC%AC4%E7%AB%A0-pytorch%E6%A1%86%E6%9E%B6/) |
+| [GPU 硬件](Hardware.md) | 线程在哪执行，字节从哪来，怎样验证瓶颈？ | [第 5 章](https://caomaolufei.github.io/AIInfraGuide/prerequisites/%E6%A8%A1%E5%9D%97%E4%B8%80-%E5%89%8D%E7%BD%AE%E7%9F%A5%E8%AF%86/%E7%AC%AC5%E7%AB%A0-gpu%E7%A1%AC%E4%BB%B6%E6%A6%82%E8%AE%BA/) |
+| [集合通信](Communication.md) | 每个 rank 最终需要哪些数据，代价多少？ | [第 6 章](https://caomaolufei.github.io/AIInfraGuide/prerequisites/%E6%A8%A1%E5%9D%97%E4%B8%80-%E5%89%8D%E7%BD%AE%E7%9F%A5%E8%AF%86/%E7%AC%AC6%E7%AB%A0-%E9%9B%86%E5%90%88%E9%80%9A%E4%BF%A1%E5%9F%BA%E7%A1%80/) |
+| [CUDA C++](GEMM.md) | 能否从空文件写出 FP32 矩阵乘法并测对？ | [CUDA 入门](https://caomaolufei.github.io/AIInfraGuide/cuda/%E6%A8%A1%E5%9D%97%E4%BA%8C-cuda%E7%BC%96%E7%A8%8B%E4%B8%8E%E7%AE%97%E5%AD%90%E4%BC%98%E5%8C%96/cuda%E7%BC%96%E7%A8%8B%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/) |
 
-用 VS Code 打开这一整个文件夹。在终端运行下面的命令。第一行适用于本机 PowerShell，第二行适用于已激活 PyTorch 环境的终端，二选一。数字 1 表示第 1 节。先手写答案，再按回车揭晓。把自己的代码另存成 practice01.py。
+## 第一次登录云端
 
-~~~powershell
-& 'D:/Anaconda/envs/deeplearn/python.exe' examples/vectors.py 1
-python examples/vectors.py 1
-~~~
-
-**第一天的小测**　不看资料，创建 [10,20,30,40]，输出形状、最后一个数、中间两个数。解释为什么 x[0] 和 x[:1] 的形状不同。能换一组数据做对再进入下一节。
-
-## 一个月的学习顺序
-
-原 12 周大纲按每两周 5 天重排。点开 [每日清单](Plan-30.md)，按天查看四条学习线、配套数学和验收。
-
-| 日程 | 原阶段 | 重点 |
-| --- | --- | --- |
-| [Day 1–5](Plan-30.md#s1) | 第 1–2 周 | 张量入门、STL、数据表示与 GPU 架构 |
-| [Day 6–10](Plan-30.md#s2) | 第 3–4 周 | 张量数学、现代内存管理与 CUDA 执行模型 |
-| [Day 11–15](Plan-30.md#s3) | 第 5–6 周 | 自动求导、并发同步与基础归约 |
-| [Day 16–20](Plan-30.md#s4) | 第 7–8 周 | Transformer、线程池与归一化算子 |
-| [Day 21–25](Plan-30.md#s5) | 第 9–10 周 | 底层布局、内存池与性能分析 |
-| [Day 26–30](Plan-30.md#s6) | 第 11–12 周 | 性能工具、扩展接入、综合复习与面试 |
-
-[系统学习多线程](CPP/Threads.md) · [现代内存管理](CPP/Memory.md) · [训练基础](PyTorch/02-Training.md) · [CUDA 基础](CUDA/Basics.md) · [原检索选题](CUDA/Project.md)
-
-## 示例怎么跑
-
-Python 示例依赖 PyTorch，先用 CPU。按顺序做 [向量](examples/vectors.py)、[拟合直线](examples/line.py)、[检索参考](examples/search_ref.py)。[小语言模型](examples/torch_basics.py) 是后续选做。
-
-[C++ 内存](examples/memory.cpp) 与 [多线程](examples/queue.cpp) 使用 C++17。Windows 在 VS 开发者终端运行，Linux 在有 g++ 的终端运行。
-
-~~~text
-cl /EHsc /std:c++17 examples/memory.cpp
-cl /EHsc /std:c++17 examples/queue.cpp
-~~~
+每台机器分别执行，记录主机名、可见设备、驱动、编译器与框架版本。两台机器时核对代码版本和软件环境。
 
 ~~~bash
-g++ -std=c++17 examples/memory.cpp -o memory
-g++ -std=c++17 -pthread examples/queue.cpp -o queue
+hostname
+nvidia-smi -L
+nvidia-smi topo -m
+nvcc --version
+g++ --version
+python - <<'PY'
+import torch
+print(torch.__version__, torch.version.cuda, torch.distributed.is_nccl_available())
+for i in range(torch.cuda.device_count()):
+    print(i, torch.cuda.get_device_properties(i))
+PY
 ~~~
 
-[CUDA 归约代码](examples/reduce.cu) 的编译与测试见 CUDA 基础。示例是学习起点，请保留自己的版本、测试记录与未解决问题。
+如果 PyTorch 可用但找不到 nvcc，先做框架练习，编译 GEMM 前切到有 CUDA Toolkit 的开发镜像。按调度器分配的可见卡编号运行。两台单卡主机各自只看到一张卡是正常情况。
 
-## 学习记录
-
-| 日期 | 自己写出来的代码 | 预测错在哪里 | 下次换什么输入 |
-| --- | --- | --- | --- |
-| | | | |
+[原四线日程](Archive-30.md)只作资料索引。训练大模型、线程池、其他 CUDA 算子与项目均不计入结课要求。
