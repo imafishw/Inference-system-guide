@@ -4,7 +4,13 @@
 
 这套课程以一条请求为线索。先从项目里找到一个可观察现象，再按需学习背后的算法、张量布局与硬件行为。以已有 C++ 面向对象、基础 Transformer 和少量 PyTorch 经验为起点。时间表可调，双卡实验取决于云端实际资源。
 
-## 三种读法
+## 独立基础课程
+
+[AI-Infra-Foundations](AI-Infra-Foundations/README.md)　·　[基础课 30 天日程](AI-Infra-Foundations/Plan-30.md)　·　[从向量练习开始](AI-Infra-Foundations/PyTorch/01-Vectors.md)
+
+基础课覆盖 PyTorch、现代 C++、计算机系统和 CUDA。它与下方 nano-vLLM 项目计划各自计时，可以按自己的进度交替学习。
+
+## 学习导航
 
 | 今天要做什么 | 从哪里进 |
 | --- | --- |
